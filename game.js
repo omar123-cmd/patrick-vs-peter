@@ -75,7 +75,7 @@
       color: "#ff69b8",
       soft: "#ffd4ea",
       rgb: "255, 105, 184",
-      imageSources: ["assets/patrick.jpg", "patrick (character 1).jpg"],
+      imageSources: ["assets/patrick.jpg"],
       hudImage: dom.patrickPortrait,
     },
     peter: {
@@ -86,7 +86,7 @@
       color: "#ffdc4f",
       soft: "#fff4b4",
       rgb: "255, 220, 79",
-      imageSources: ["assets/peter.jpg", "peter (character 2).jpg"],
+      imageSources: ["assets/peter.jpg"],
       hudImage: dom.peterPortrait,
     },
   };
