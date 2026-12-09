@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Patrick vs Peter fight in a neon arena. Ten hits decide the winner.">
+  <title>Patrick vs Peter — Neon Arena</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='25' cy='33' r='14' fill='%23ff5fb2'/%3E%3Ccircle cx='46' cy='33' r='10' fill='%23ffd84d'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/patrick.jpg" as="image">
+  <link rel="preload" href="assets/peter.jpg" as="image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="gameCanvas" aria-hidden="true"></canvas>
+
+  <header class="hud" id="hud">
+    <section class="fighter fighter--patrick" aria-label="Patrick health">
+      <div class="portrait portrait--patrick">
+        <span class="portrait__halo" aria-hidden="true"></span>
+        <img id="patrickPortrait" src="assets/patrick.jpg" alt="" width="72" height="72">
+      </div>
+      <div class="fighter__readout">
+        <div class="fighter__line">
+          <span class="fighter__name">Patrick</span>
+          <span class="hp-value" id="patrickHp">100</span>
+        </div>
+        <div class="hp-track" id="patrickTrack" role="progressbar" aria-label="Patrick health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="hp-fill" id="patrickBar"></div>
+          <span class="hp-glint" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="vs" aria-label="versus">
+      <span>VS</span>
+    </div>
+
+    <section class="fighter fighter--peter fighter--right" aria-label="Peter Griffin health">
+      <div class="fighter__readout">
+        <div class="fighter__line">
+          <span class="fighter__name">
+            <span class="name--long">Peter Griffin</span>
+            <span class="name--short">Peter</span>
+          </span>
+          <span class="hp-value" id="peterHp">100</span>
+        </div>
+        <div class="hp-track" id="peterTrack" role="progressbar" aria-label="Peter Griffin health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="hp-fill" id="peterBar"></div>
+          <span class="hp-glint" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="portrait portrait--peter">
+        <span class="portrait__halo" aria-hidden="true"></span>
+        <img id="peterPortrait" src="assets/peter.jpg" alt="" width="72" height="72">
+      </div>
+    </section>
+  </header>
+
+  <nav class="match-controls" id="matchControls" aria-label="Match controls" hidden>
+    <button class="control-btn" id="pauseBtn" type="button">Pause</button>
+    <button class="control-btn" id="controlRestartBtn" type="button">Restart</button>
+    <button class="control-btn" id="homeBtn" type="button">Home</button>
+  </nav>
+
+  <div class="screen screen--start" id="startScreen">
+    <div class="intro">
+      <h1 class="intro__title">
+        <span class="intro__name intro__name--patrick">Patrick</span>
+        <span class="intro__vs">VS</span>
+        <span class="intro__name intro__name--peter">Peter</span>
+      </h1>
+      <button class="btn btn--start" id="startBtn" type="button">
+        <span>Start Battle</span>
+        <span class="btn__spark" aria-hidden="true">✦</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="screen screen--result" id="resultScreen" hidden>
+    <div class="result" id="resultCard" role="dialog" aria-modal="true" aria-labelledby="winnerName">
+      <p class="eyebrow"><span aria-hidden="true"></span>Round over<span aria-hidden="true"></span></p>
+      <h2 class="result__winner" id="winnerName">Patrick Wins</h2>
+      <div class="result__actions">
+        <button class="btn btn--restart" id="restartBtn" type="button">
+          <span>Restart Battle</span>
+          <span class="btn__spark" aria-hidden="true">↻</span>
+        </button>
+        <button class="btn btn--ghost" id="resultHomeBtn" type="button">
+          <span>Home</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen screen--pause" id="pauseScreen" hidden>
+    <div class="pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <h2 class="pause__title" id="pauseTitle">Paused</h2>
+      <div class="result__actions">
+        <button class="btn btn--start" id="resumeBtn" type="button">
+          <span>Resume</span>
+        </button>
+        <button class="btn btn--ghost" id="pauseRestartBtn" type="button">
+          <span>Restart</span>
+        </button>
+        <button class="btn btn--ghost" id="pauseHomeBtn" type="button">
+          <span>Home</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" id="announcer" aria-live="polite"></p>
+
+  <noscript>
+    <p class="noscript">This game needs JavaScript enabled to run.</p>
+  </noscript>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

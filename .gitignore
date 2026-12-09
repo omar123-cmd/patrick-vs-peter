@@ -1,0 +1,15 @@
+# Original reference media — the site uses the copies in assets/
+/patrick (character 1).jpg
+/peter (character 2).jpg
+/ssstik.io_*.mp4
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs and dependencies (not used by this static site)
+*.log
+node_modules/

@@ -1,0 +1,9 @@
+Characters - Patrick from SpongeBob & Peter Griffin
+
+2 karakter olacaq. SpongeBobdan Patrick və Peter Griffin olacaq. Göndərdiyim videodakı bayraqların formasında olacaq (karakterlərin şəkillərini yumru çevrə ilə krop et, patrick və peterin şəkillərini ai'ya verəcəm). oyun HTML CSS və Javascriptdə hazırlanacaq və hər hansı data baza olmasın sadəcə githuba link olaraq qoyacağıq. Karakterlər oyundakı kimi hərəkət edəcəklər. Arxa plan qara rəngdə olsun, ekranın tam mərkəzində kvadrat fiqur olacaq və bu karakterlərin sərhəddi olacaq. Kvadarat fiquru dəyişən rəngli neon işıqlar əlavə et (rgb olsun). Karakterlərə glow effekti əlavə et ki qara ekranda yaxşı görsənsin. Karakterlərin canlarını sağda və solda yuxarı hissədə 100 candan ibarət düzbucaqlı bar  qoy və aralarına "VS" yaz
+
+Karakterlərin canları hər dəfə 10 vahid azalsın, silahlara gəldikdə isə Peter üçün sarı əl emojisi və Patrick üçün videodakı kimi qılınc olsun. Vurma animasiyasına gəldikdə isə Peter şapalaq vuranda şapalaq səsi və Patrick vuranda referans videodakı kimi qılınc səsi gəlsin
+
+Quick Fixes: Make all time speed constant, remove the "mute" button, add pause & resume & restart & going back to home screen, in home screen, remove these sentences "Two icons. One neon ring. Ten hits decides everything, Auto Battle, Sound can be toggled  below", remove the sentence "The last hit thriller. Peter survives on 10 HP.". Don't make the speed of the characters slow, maybe they can speed up for a short period of time after they hit each other and go back to their original speed but don't make them slower
+
+
