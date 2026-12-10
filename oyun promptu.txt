@@ -6,4 +6,6 @@ Karakterlərin canları hər dəfə 10 vahid azalsın, silahlara gəldikdə isə
 
 Quick Fixes: Make all time speed constant, remove the "mute" button, add pause & resume & restart & going back to home screen, in home screen, remove these sentences "Two icons. One neon ring. Ten hits decides everything, Auto Battle, Sound can be toggled  below", remove the sentence "The last hit thriller. Peter survives on 10 HP.". Don't make the speed of the characters slow, maybe they can speed up for a short period of time after they hit each other and go back to their original speed but don't make them slower
 
+Səs effektləri barəsində bunları düzəlt: Peter şapalaq vuranda .veb  serbest is\sesler\slap - Peter.MP3	faylını işlət, Patrick vuranda .veb  serbest is\sesler\sword - Patrick.MP3 faylını işlət, Peter vurulanda .veb  serbest is\sesler\oh - Peter.MP3 faylını işlət, Patrick vurulanda .veb  serbest is\sesler\aii aii - Patrick.MP3 faylını işlət
+
 

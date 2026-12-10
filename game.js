@@ -124,12 +124,26 @@
     },
   });
 
+  // The song's average loudness is close to the hit clips at full volume, so
+  // 20% keeps it under every slap, sword hit, and reaction sound.
+  const MUSIC = Object.freeze({
+    src: "./sesler/background_song.mp3",
+    volume: 0.2,
+    fadeIn: 850,
+    fadeOut: 420,
+  });
+
   class SoundEngine {
     constructor() {
       this.supported = typeof window.Audio === "function";
       this.pools = {};
       this.cursors = {};
       this.unlocked = false;
+      this.music = null;
+      this.musicContext = null;
+      this.musicGain = null;
+      this.musicGainFailed = false;
+      this.musicStopTimer = null;
       this.preload();
     }
 
@@ -148,6 +162,15 @@
           this.pools[key].push(audio);
         }
       });
+
+      if (!this.music) {
+        const music = new Audio();
+        music.preload = "auto";
+        music.loop = true;
+        music.volume = 1;
+        music.src = MUSIC.src;
+        this.music = music;
+      }
     }
 
     unlock() {
@@ -205,6 +228,124 @@
       if (attempt && typeof attempt.catch === "function") {
         attempt.catch(() => {});
       }
+    }
+
+    ensureMusicGain() {
+      if (this.musicGain || this.musicGainFailed || !this.music) return;
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        this.musicGainFailed = true;
+        return;
+      }
+
+      try {
+        this.musicContext = new AudioContextClass();
+        const source = this.musicContext.createMediaElementSource(this.music);
+        this.musicGain = this.musicContext.createGain();
+        this.musicGain.gain.value = 0;
+        source.connect(this.musicGain);
+        this.musicGain.connect(this.musicContext.destination);
+      } catch {
+        this.musicContext = null;
+        this.musicGain = null;
+        this.musicGainFailed = true;
+      }
+    }
+
+    setMusicVolume(value, fadeSeconds = 0) {
+      const target = Math.max(0, Math.min(1, value));
+
+      if (this.musicGain) {
+        const gain = this.musicGain.gain;
+        const now = this.musicContext.currentTime;
+
+        if (typeof gain.cancelAndHoldAtTime === "function") {
+          gain.cancelAndHoldAtTime(now);
+        } else {
+          gain.cancelScheduledValues(now);
+          gain.setValueAtTime(gain.value, now);
+        }
+
+        if (fadeSeconds > 0) {
+          gain.linearRampToValueAtTime(target, now + fadeSeconds);
+        } else {
+          gain.setValueAtTime(target, now);
+        }
+        return;
+      }
+
+      if (this.music) {
+        this.music.volume = target;
+      }
+    }
+
+    playMusic({ restart = false, fade = MUSIC.fadeIn } = {}) {
+      this.preload();
+      if (!this.music) return;
+
+      this.ensureMusicGain();
+
+      if (this.musicContext && this.musicContext.state === "suspended") {
+        this.musicContext.resume().catch(() => {});
+      }
+
+      window.clearTimeout(this.musicStopTimer);
+      this.musicStopTimer = null;
+
+      if (restart) {
+        try {
+          this.music.currentTime = 0;
+        } catch {
+          // Seeking before metadata is ready is harmless here.
+        }
+      }
+
+      if (this.music.paused) {
+        const attempt = this.music.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch(() => {});
+        }
+      }
+
+      this.setMusicVolume(MUSIC.volume, fade / 1000);
+    }
+
+    pauseMusic() {
+      window.clearTimeout(this.musicStopTimer);
+      this.musicStopTimer = null;
+      if (!this.music) return;
+
+      this.setMusicVolume(0, 0);
+      this.music.pause();
+    }
+
+    stopMusic() {
+      window.clearTimeout(this.musicStopTimer);
+      this.musicStopTimer = null;
+      if (!this.music) return;
+
+      if (this.music.paused) {
+        this.setMusicVolume(0, 0);
+        try {
+          this.music.currentTime = 0;
+        } catch {
+          // Ignore seeking errors on freshly loaded media.
+        }
+        return;
+      }
+
+      this.setMusicVolume(0, MUSIC.fadeOut / 1000);
+      this.musicStopTimer = window.setTimeout(() => {
+        this.musicStopTimer = null;
+        if (!this.music) return;
+        this.music.pause();
+        try {
+          this.music.currentTime = 0;
+        } catch {
+          // Ignore seeking errors on freshly loaded media.
+        }
+      }, MUSIC.fadeOut + 40);
     }
 
     playHit(weapon, targetId) {
@@ -540,6 +681,9 @@
 
   function beginRound() {
     sfx.unlock();
+    sfx.playMusic({
+      restart: state.mode === "ready" || state.mode === "over",
+    });
     if (state.resultTimer) {
       window.clearTimeout(state.resultTimer);
       state.resultTimer = null;
@@ -573,6 +717,7 @@
     if (state.mode !== "playing") return;
 
     state.mode = "paused";
+    sfx.pauseMusic();
     state.accumulator = 0;
     state.shake = 0;
     dom.matchControls.hidden = true;
@@ -588,6 +733,7 @@
     if (state.mode !== "paused") return;
 
     state.mode = "playing";
+    sfx.playMusic({ fade: 260 });
     state.lastFrame = 0;
     state.accumulator = 0;
     dom.pauseScreen.hidden = true;
@@ -607,6 +753,7 @@
     }
 
     state.mode = "ready";
+    sfx.stopMusic();
     state.players = [];
     state.particles.length = 0;
     state.confetti.length = 0;
@@ -643,6 +790,7 @@
     if (state.mode !== "playing") return;
 
     state.mode = "over";
+    sfx.stopMusic();
     state.winner = winner;
     state.loser = loser;
     state.shake = Math.max(state.shake, reduceMotion ? 0 : 11);
@@ -1806,10 +1954,16 @@
   }
 
   function handleVisibilityChange() {
-    if (document.hidden) return;
+    if (document.hidden) {
+      sfx.pauseMusic();
+      return;
+    }
     state.lastFrame = 0;
     state.accumulator = 0;
     sfx.unlock();
+    if (state.mode === "playing") {
+      sfx.playMusic({ fade: 350 });
+    }
   }
 
   function init() {
