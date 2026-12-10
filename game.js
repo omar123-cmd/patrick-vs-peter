@@ -124,11 +124,14 @@
     },
   });
 
-  // The song's average loudness is close to the hit clips at full volume.
-  // Keep it at 8% so every slap, sword hit, and reaction cuts through clearly.
+  // Keep the song present but underneath the fight. It also dips briefly on
+  // every hit so slaps, sword clashes, and reactions always cut through.
   const MUSIC = Object.freeze({
     src: "./sesler/background_song.mp3",
-    volume: 0.08,
+    volume: 0.15,
+    duckVolume: 0.065,
+    duckHold: 150,
+    duckRecover: 320,
     fadeIn: 850,
     fadeOut: 420,
   });
@@ -144,6 +147,8 @@
       this.musicGain = null;
       this.musicGainFailed = false;
       this.musicStopTimer = null;
+      this.musicDuckTimer = null;
+      this.musicWanted = false;
       this.preload();
     }
 
@@ -292,6 +297,9 @@
 
       window.clearTimeout(this.musicStopTimer);
       this.musicStopTimer = null;
+      window.clearTimeout(this.musicDuckTimer);
+      this.musicDuckTimer = null;
+      this.musicWanted = true;
 
       if (restart) {
         try {
@@ -314,6 +322,9 @@
     pauseMusic() {
       window.clearTimeout(this.musicStopTimer);
       this.musicStopTimer = null;
+      window.clearTimeout(this.musicDuckTimer);
+      this.musicDuckTimer = null;
+      this.musicWanted = false;
       if (!this.music) return;
 
       this.setMusicVolume(0, 0);
@@ -323,6 +334,9 @@
     stopMusic() {
       window.clearTimeout(this.musicStopTimer);
       this.musicStopTimer = null;
+      window.clearTimeout(this.musicDuckTimer);
+      this.musicDuckTimer = null;
+      this.musicWanted = false;
       if (!this.music) return;
 
       if (this.music.paused) {
@@ -348,7 +362,32 @@
       }, MUSIC.fadeOut + 40);
     }
 
+    duckMusic() {
+      if (!this.music || !this.musicWanted || this.music.paused) return;
+
+      window.clearTimeout(this.musicDuckTimer);
+      this.setMusicVolume(MUSIC.duckVolume, 0.045);
+      this.musicDuckTimer = window.setTimeout(() => {
+        this.musicDuckTimer = null;
+        if (!this.music || !this.musicWanted || this.music.paused) return;
+        this.setMusicVolume(MUSIC.volume, MUSIC.duckRecover / 1000);
+      }, MUSIC.duckHold);
+    }
+
+    resumeMusicIfNeeded() {
+      if (!this.music || !this.musicWanted) return;
+
+      if (this.musicContext && this.musicContext.state === "suspended") {
+        this.musicContext.resume().catch(() => {});
+      }
+
+      if (this.music.paused) {
+        this.playMusic({ fade: 250 });
+      }
+    }
+
     playHit(weapon, targetId) {
+      this.duckMusic();
       this.play(weapon === "sword" ? "sword" : "slap");
       this.play(targetId === "patrick" ? "patrickHurt" : "peterHurt");
     }
@@ -1997,6 +2036,11 @@
       },
       { once: true, passive: true }
     );
+
+    // If a mobile browser suspends music after a reload, the next tap resumes it.
+    const retryMusic = () => sfx.resumeMusicIfNeeded();
+    document.addEventListener("pointerdown", retryMusic, { passive: true });
+    document.addEventListener("keydown", retryMusic);
 
     window.requestAnimationFrame(tick);
   }
