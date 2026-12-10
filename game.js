@@ -124,11 +124,11 @@
     },
   });
 
-  // The song's average loudness is close to the hit clips at full volume, so
-  // 20% keeps it under every slap, sword hit, and reaction sound.
+  // The song's average loudness is close to the hit clips at full volume.
+  // Keep it at 8% so every slap, sword hit, and reaction cuts through clearly.
   const MUSIC = Object.freeze({
     src: "./sesler/background_song.mp3",
-    volume: 0.2,
+    volume: 0.08,
     fadeIn: 850,
     fadeOut: 420,
   });

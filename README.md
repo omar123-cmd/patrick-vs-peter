@@ -33,7 +33,7 @@ Then visit `http://localhost:8000`.
   - Patrick lands a sword hit → `sword - patrick.MP3`
   - Peter gets hit → `ohh - Peter.MP3`
   - Patrick gets hit → `aii aii - Patrick.MP3`
-- The battle theme is `background_song.mp3`. It loops at 20% volume, pauses with
+- The battle theme is `background_song.mp3`. It loops at 8% volume, pauses with
   the match, and fades out when the round ends. Edit the `MUSIC` settings next to
   `SOUND_FILES` in `game.js` to change its level.
 - Each hit plays both the attack sound and the victim’s reaction sound. To swap a
