@@ -33,10 +33,13 @@ Then visit `http://localhost:8000`.
   - Patrick lands a sword hit → `sword - patrick.MP3`
   - Peter gets hit → `ohh - Peter.MP3`
   - Patrick gets hit → `aii aii - Patrick.MP3`
-- The battle theme is `background_song.mp3`. It loops at 15% volume, ducks under
-  each hit so the effects stay clear, pauses with the match, and fades out when
-  the round ends. Edit the `MUSIC` settings next to `SOUND_FILES` in `game.js` to
-  change its level.
+- The battle theme is `background_song_quiet.mp3`, a 15%-volume copy of
+  `background_song.mp3`. The quieter file lets phones use plain HTML audio, where
+  media-element volume is sometimes ignored. It loops, ducks under each hit, pauses
+  with the match, and fades out when the round ends. Edit the `MUSIC` settings next
+  to `SOUND_FILES` in `game.js` for its level and ducking.
+- To use a different song, export a quiet copy at about 15% volume
+  (`ffmpeg -af volume=0.15`) and save it as `sesler/background_song_quiet.mp3`.
 - Each hit plays both the attack sound and the victim’s reaction sound. To swap a
   clip, update the `SOUND_FILES` map near the top of `game.js`.
 - The arena, characters, weapons, particles, and confetti are rendered on a single

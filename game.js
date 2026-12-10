@@ -124,12 +124,13 @@
     },
   });
 
-  // Keep the song present but underneath the fight. It also dips briefly on
-  // every hit so slaps, sword clashes, and reactions always cut through.
+  // The quiet MP3 is pre-attenuated to 15% so plain HTML audio can be used on
+  // phones, where per-element volume is sometimes ignored. It also dips briefly
+  // on every hit so the effects always cut through.
   const MUSIC = Object.freeze({
-    src: "./sesler/background_song.mp3",
-    volume: 0.15,
-    duckVolume: 0.065,
+    src: "./sesler/background_song_quiet.mp3",
+    volume: 1,
+    duckVolume: 0.45,
     duckHold: 150,
     duckRecover: 320,
     fadeIn: 850,
@@ -143,9 +144,7 @@
       this.cursors = {};
       this.unlocked = false;
       this.music = null;
-      this.musicContext = null;
-      this.musicGain = null;
-      this.musicGainFailed = false;
+      this.musicFadeFrame = null;
       this.musicStopTimer = null;
       this.musicDuckTimer = null;
       this.musicWanted = false;
@@ -172,8 +171,13 @@
         const music = new Audio();
         music.preload = "auto";
         music.loop = true;
-        music.volume = 1;
+        music.volume = 0;
         music.src = MUSIC.src;
+        music.addEventListener("canplaythrough", () => {
+          if (this.musicWanted && music.paused) {
+            this.playMusic({ fade: 200 });
+          }
+        });
         this.music = music;
       }
     }
@@ -235,65 +239,48 @@
       }
     }
 
-    ensureMusicGain() {
-      if (this.musicGain || this.musicGainFailed || !this.music) return;
-
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        this.musicGainFailed = true;
-        return;
-      }
-
-      try {
-        this.musicContext = new AudioContextClass();
-        const source = this.musicContext.createMediaElementSource(this.music);
-        this.musicGain = this.musicContext.createGain();
-        this.musicGain.gain.value = 0;
-        source.connect(this.musicGain);
-        this.musicGain.connect(this.musicContext.destination);
-      } catch {
-        this.musicContext = null;
-        this.musicGain = null;
-        this.musicGainFailed = true;
-      }
-    }
-
     setMusicVolume(value, fadeSeconds = 0) {
+      if (!this.music) return;
+
       const target = Math.max(0, Math.min(1, value));
 
-      if (this.musicGain) {
-        const gain = this.musicGain.gain;
-        const now = this.musicContext.currentTime;
+      if (this.musicFadeFrame) {
+        window.cancelAnimationFrame(this.musicFadeFrame);
+        this.musicFadeFrame = null;
+      }
 
-        if (typeof gain.cancelAndHoldAtTime === "function") {
-          gain.cancelAndHoldAtTime(now);
-        } else {
-          gain.cancelScheduledValues(now);
-          gain.setValueAtTime(gain.value, now);
-        }
-
-        if (fadeSeconds > 0) {
-          gain.linearRampToValueAtTime(target, now + fadeSeconds);
-        } else {
-          gain.setValueAtTime(target, now);
-        }
+      if (fadeSeconds <= 0) {
+        this.music.volume = target;
         return;
       }
 
-      if (this.music) {
-        this.music.volume = target;
-      }
+      const from = this.music.volume;
+      const started = performance.now();
+      const durationMs = fadeSeconds * 1000;
+
+      const step = (now) => {
+        const progress = Math.max(
+          0,
+          Math.min(1, (now - started) / durationMs)
+        );
+        this.music.volume = Math.max(
+          0,
+          Math.min(1, from + (target - from) * progress)
+        );
+
+        if (progress < 1) {
+          this.musicFadeFrame = window.requestAnimationFrame(step);
+        } else {
+          this.musicFadeFrame = null;
+        }
+      };
+
+      this.musicFadeFrame = window.requestAnimationFrame(step);
     }
 
     playMusic({ restart = false, fade = MUSIC.fadeIn } = {}) {
       this.preload();
       if (!this.music) return;
-
-      this.ensureMusicGain();
-
-      if (this.musicContext && this.musicContext.state === "suspended") {
-        this.musicContext.resume().catch(() => {});
-      }
 
       window.clearTimeout(this.musicStopTimer);
       this.musicStopTimer = null;
@@ -376,10 +363,6 @@
 
     resumeMusicIfNeeded() {
       if (!this.music || !this.musicWanted) return;
-
-      if (this.musicContext && this.musicContext.state === "suspended") {
-        this.musicContext.resume().catch(() => {});
-      }
 
       if (this.music.paused) {
         this.playMusic({ fade: 250 });
